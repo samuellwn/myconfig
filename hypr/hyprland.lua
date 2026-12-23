@@ -2,7 +2,28 @@
 -- @!user:dracowizard
 -- @!install:644:$HOME/.config/hypr/hyprland.lua
 
-require("local")
+-- The way we determine if we're in a nested session varies based on whether
+-- Hyprland is starting up or already running. If it's starting up, we can't
+-- figure out what monitors are hooked up, but we do know the unmodified
+-- (external) env vars. If it's already running, we read the modified env vars
+-- (the variables that apps running inside the compositor see). So we check to
+-- see if we can determine what monitors the compositor knows about, to determine
+-- which algorithm to use to determine whether we are nested or not.
+local is_nested = false
+if #hl.get_monitors() == 0 then
+	is_nested = os.getenv("WAYLAND_DISPLAY") ~= nil
+else
+	is_nested = hl.get_monitors()[1].name == "WAYLAND-1"
+end
+
+if not is_nested then
+	require("local")
+else
+	hl.env("QT_SCALE_FACTOR", "1")
+	hl.env("GDK_SCALE", "1")
+	hl.env("DPF_SCALE_FACTOR", "1")
+	hl.env("JUCE_SCALE_FACTOR", "1")
+end
 
 hl.config({
 	input = {
@@ -32,7 +53,7 @@ hl.config({
 	decoration = {
 		rounding = 3,
 		blur = {
-			enabled = false,
+			enabled = true,
 			size = 6,
 			passes = 1,
 		},
@@ -52,7 +73,6 @@ hl.config({
 	},
 	dwindle = {
 		preserve_split = true,
-		special_scale_factor = 1,
 	},
 })
 
@@ -105,6 +125,7 @@ hl.animation({
 })
 
 hl.layer_rule({ match = { namespace = "quickshell" }, blur = true })
+hl.layer_rule({ match = { namespace = "wofi" }, dim_around = true })
 hl.layer_rule({ match = { namespace = "selection" }, animation = "fade" })
 
 -- Float rules
@@ -131,7 +152,10 @@ hl.window_rule({ match = { title = "WhatsApp Web" }, tile = true })
 hl.window_rule({ match = { title = "Space Engineers" }, fullscreen = true, immediate = true })
 hl.window_rule({ match = { class = "gamescope" }, immediate = true })
 
-local have_uwsm = os.execute("command -v uwsm >/dev/null && uwsm check is-active")
+local have_uwsm = not nested
+if have_uwsm then
+	have_uwsm = os.execute("command -v uwsm >/dev/null && uwsm check is-active")
+end
 local os_id = "unknown"
 
 for l in io.lines("/etc/os-release") do
@@ -154,37 +178,47 @@ local function add_uwsm(cmd)
 	end
 end
 
-hl.on("hyprland.start", function()
-	if os_id == 'gentoo' then
-		-- We assume if we don't have uwsm here, we're using openrc
-		if have_uwsm then
-			-- This is untested
-			hl.exec_cmd("systemctl --user start wireplumber.service hypridle.service hyprpolkitagent.service")
+if not nested then
+	hl.on("hyprland.start", function()
+		if os_id == 'gentoo' then
+			-- We assume if we don't have uwsm here, we're using openrc
+			if have_uwsm then
+				-- This is untested
+				hl.exec_cmd("systemctl --user start wireplumber.service hypridle.service hyprpolkitagent.service")
+			else
+				hl.exec_cmd("rc-service -U -N dbus start && rc-service -U -N pipewire start && rc-service -U -N pipewire-pulse start && rc-service -U -N wireplumber start")
+				hl.exec_cmd("hypridle")
+				hl.exec_cmd("/usr/libexec/hyprpolkitagent")
+			end
 		else
-			hl.exec_cmd("rc-service -U -N dbus start && rc-service -U -N pipewire start && rc-service -U -N pipewire-pulse start && rc-service -U -N wireplumber start")
-			hl.exec_cmd("hypridle")
-			hl.exec_cmd("/usr/libexec/hyprpolkitagent")
-		end
-	else
-		if os_id ~= 'manjaro' and os_id ~= 'arch' then
-			hl.notification.create({
-				text = "Unknown OS id '" .. os_id .. "'. May have missing functionality",
-				icon = "error",
-				timeout = 0,
-			})
+			if os_id ~= 'manjaro' and os_id ~= 'arch' then
+				hl.notification.create({
+					text = "Unknown OS id '" .. os_id .. "'. May have missing functionality",
+					icon = "error",
+					timeout = 0,
+				})
+			end
+
+			hl.exec_cmd("systemctl --user start wireplumber.service hypridle.service hyprpolkitagent.service")
 		end
 
-		hl.exec_cmd("systemctl --user start wireplumber.service hypridle.service hyprpolkitagent.service")
-	end
-
-	hl.exec_cmd(add_uwsm("wezterm start"), { workspace = "special:term silent" })
-	hl.exec_cmd(add_uwsm("playerctld daemon"))
-	hl.exec_cmd(add_uwsm("quickshell"))
-end)
+		hl.exec_cmd(add_uwsm("wezterm start"), { workspace = "special:term silent" })
+		hl.exec_cmd(add_uwsm("playerctld daemon"))
+		hl.exec_cmd(add_uwsm("quickshell"))
+	end)
+end
 
 -----------------------
 ----  KEYBINDINGS  ----
 -----------------------
+-- raw input overlay
+
+if not nested then
+	hl.define_submap("raw", function()
+		hl.bind("WIN + CTRL + Equal", hl.dsp.submap("reset"))
+	end)
+	hl.bind("WIN + CTRL + Equal", hl.dsp.submap("raw"))
+end
 
 -- Media keys
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("pactl set-sink-mute @DEFAULT_SINK@ toggle"), { locked = true })
@@ -220,12 +254,14 @@ hl.bind("WIN + SHIFT + Q", hl.dsp.exit())
 -- hl.bind("WIN + R", hl.dsp.exec_cmd("uwsm app -- brave-browser.desktop:new-window"))
 hl.bind("WIN + F", hl.dsp.exec_cmd(add_uwsm("neovide")))
 hl.bind("WIN + S", hl.dsp.exec_cmd(add_uwsm("wezterm start --cwd .")))
+hl.bind("WIN + E", hl.dsp.exec_cmd(add_uwsm("wezterm connect unix")))
 if os_id == "gentoo" then
 	hl.bind("WIN + R", hl.dsp.exec_cmd(add_uwsm("flatpak run com.brave.Browser")))
 else
 	hl.bind("WIN + R", hl.dsp.exec_cmd("uwsm app -- brave-browser.desktop:new-window"))
 end
 hl.bind("WIN + D", hl.dsp.exec_cmd("~/.config/hypr/launcher.sh"))
+hl.bind("WIN + A", hl.dsp.exec_cmd("Hyprland"))
 --[[ broken
 hl.bind("WIN + D", function()
 	local run

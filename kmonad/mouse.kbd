@@ -40,6 +40,7 @@
   lwf (layer-switch warframe)
   ld  (layer-switch descendant)
   zz0 (layer-switch zenless)
+  trm (layer-switch terminull)
 )
 
 (deflayer desktop
@@ -75,8 +76,22 @@
 
   @dsk @lwf @lse
   @lc  @lf  @lv
-  @lt  @ld  @zz0
+  @lt  @ld  @trm
   XX   XX   @lps
+
+       XX
+  XX        XX
+  XX        XX
+    XX    XX
+)
+
+(deflayer terminull
+  r  tab
+
+  ctl  c    e
+  XX   q    v
+  XX   XX   XX
+  @sw  XX   XX
 
        XX
   XX        XX

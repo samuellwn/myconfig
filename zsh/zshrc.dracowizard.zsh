@@ -15,16 +15,6 @@ set -o vi
 alias ls='ls --color=auto '
 if which w3m >/dev/null; then export BROWSER=/usr/bin/w3m; fi
 
-# omp completions
-if [[ -z $__loaded__omp ]] && command -v omp >/dev/null 2>&1; then
-	__loaded__omp=yes
-	if [[ $_my_zprofile_shell == bash ]]; then
-		eval "$(omp completions bash)"
-	elif [[ $_my_zprofile_shell == zsh ]]; then
-		eval "$(omp completions zsh)"
-	fi
-fi
-
 # zsh-specific completion stuff
 if [[ $_my_zprofile_shell == zsh ]]; then
 	if [[ -z $__loaded__zsh_completion ]];then
@@ -41,6 +31,15 @@ if [[ $_my_zprofile_shell == zsh ]]; then
 	zstyle ':completion:*' cache-path ~/.zsh/cache
 fi
 
+# omp completions
+if [[ -z $__loaded__omp ]] && command -v omp >/dev/null 2>&1; then
+	__loaded__omp=yes
+	if [[ $_my_zprofile_shell == bash ]]; then
+		eval "$(omp completions bash)"
+	elif [[ $_my_zprofile_shell == zsh ]]; then
+		eval "$(omp completions zsh)"
+	fi
+fi
 
 # --- Shell-specific interactive config ---
 

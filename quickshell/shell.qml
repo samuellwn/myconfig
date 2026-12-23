@@ -354,12 +354,12 @@ ShellRoot {
 				left: true
 				right: true
 			}
-			implicitHeight: 24
+			implicitHeight: 18
 			color: root.colPanel
 
 			Text {
 				color: root.colSubtext
-				font.pixelSize: 18
+				font.pixelSize: 16
 				anchors.right: parent.right
 				anchors.rightMargin: 8
 				anchors.verticalCenter: parent.verticalCenter
@@ -372,9 +372,9 @@ ShellRoot {
 				anchors.left: parent.left
 				anchors.leftMargin: 4
 				anchors.verticalCenter: parent.verticalCenter
-				width: 36
-				height: 18
-				radius: 9
+				width: 32
+				height: 16
+				radius: 8
 				color: bellMouse.containsMouse || bar.drawerOpen ? root.colCardHover : "transparent"
 
 				Rectangle {

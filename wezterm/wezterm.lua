@@ -6,7 +6,16 @@ local wezterm = require 'wezterm'
 local act = wezterm.action
 
 local config = {
+	unix_domains = {{
+		name = 'unix'
+	}},
 	ssh_domains = {
+		{
+			name = 'dragonfury',
+			remote_address = 'dragonfury.pcaops.com',
+			username = 'sam',
+			multiplexing = 'WezTerm',
+		},
 		{
 			name = 'hoard',
 			remote_address = 'hoard',

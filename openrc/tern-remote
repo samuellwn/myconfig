@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+# Copyright 2026 Gentoo Authors
+# For this file only: Distributed under the terms of the GNU General Public License v2
+# @!os:openrc
+# @!install:755:$HOME/.config/rc/init.d/tern-remote
+
+description="Tern remote sessions"
+supervisor=supervise-daemon
+command="${TERN_EXE:-${HOME}/.local/share/tern/build/tern}"
+command_args="remote serve --user --state-dir ${XDG_CONFIG_HOME:-${HOME}/.config}/tern"
+respawn_delay=2
+respawn_max=0
+respawn_period=60
