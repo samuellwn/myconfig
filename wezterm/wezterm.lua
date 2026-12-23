@@ -18,21 +18,26 @@ local config = {
 		},
 		{
 			name = 'hoard',
-			remote_address = 'hoard',
+			remote_address = 'hoard.pcaops.com',
 			username = 'dracowizard',
 			remote_wezterm_path = '/opt/homebrew/bin/wezterm',
 		},
 		{
 			name = 'joshair',
-			remote_address = 'joshair',
+			remote_address = 'joshair.pcaops.com',
 			username = 'dracowizard',
 			remote_wezterm_path = '/opt/homebrew/bin/wezterm',
 		},
 		{
 			name = 'imac',
-			remote_address = 'imac',
+			remote_address = 'imac.pcaops.com',
 			username = 'dracowizard',
 			remote_wezterm_path = '/opt/homebrew/bin/wezterm',
+		},
+		{
+			name = 'dragonfury',
+			remote_address = 'dragonfury.pcaops.com',
+			username = 'sam'
 		},
 	},
 	font = wezterm.font 'Fira Code',

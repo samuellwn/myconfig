@@ -119,7 +119,7 @@ if [[ -z $__loaded__nvm ]]; then
 	elif [[ -e $HOME/.nvm/nvm.sh ]]; then
 		unset PREFIX
 		export NVM_DIR="$HOME/.nvm"
-		source $HOME/nvm/nvm.sh
+		source $HOME/.nvm/nvm.sh
 	fi
 fi
 
@@ -142,8 +142,8 @@ if [[ -d $HOME/.local ]]; then
 		export LD_LIBRARY_PATH=$PREFIX/lib:$LD_LIBRARY_PATH
 		export LDFLAGS="-L$PREFIX/lib $LDFLAGS"
 	fi
-	if [[ -d $PREFIX/include ]]; then
-		export CPPFLAGS="-I$PREFIX/include $CPPFLAGS"
+	if [[ -d $LOCAL/include ]]; then
+		export CPPFLAGS="-I$LOCAL/include $CPPFLAGS"
 	fi
 	unset PREFIX
 fi
